@@ -26,6 +26,7 @@ const coachErrors={
  setup:'The coach is not working right now. Please tell your teacher.',
  declined:'The coach could not reply to that. Try writing your answer in a different way.',
  input:'Please type an answer first.',
+ offline:'The coach could not be reached. It may not work on school Wi-Fi. Your answer is still in the box. Copy it and try again at home.',
  busy:'The coach is busy. Your answer is still in the box. Wait a few seconds, then press Send again.'
 };
 const coachMaxTries=5;
@@ -46,12 +47,12 @@ function coachFeedbackHTML(r){
 }
 
 async function coachAsk(payload){
- const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),60000);
+ const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),40000);
  try{
   // Plain text keeps this a "simple" request, which Apps Script web apps can answer from another site.
   const res=await fetch(COACH_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload),credentials:'omit',redirect:'follow',signal:abort.signal});
   return await res.json();
- }catch{return {ok:false,error:'busy'};}finally{clearTimeout(timer);}
+ }catch{return {ok:false,error:'offline'};}finally{clearTimeout(timer);}
 }
 
 function initCoach(){
