@@ -22,15 +22,16 @@ Open http://localhost:8000 in your browser. No build step or API key is required
 - Subject options: subject profiles, combination builder, expandable subject descriptions, videos and FAQs.
 - Post-secondary options: subject-level route matching and grade conversion information.
 - Early Admissions Process: ITE and Poly EAE guidance, write-up practice, portfolio resources, alumni previews and interview preparation.
-- Interview preparation: general advice and a mock chatbot window.
+- Interview preparation: general advice and an AI practice coach for Poly and ITE EAE interviews (see `interview-coach/README.md`).
 
-The mock chatbot is not a live AI service. External videos, portfolios, documents and chatbots remain links or embeds; linked resources remain external unless a local copy is included in `dist/assets/`.
+The interview coach shows a sample conversation until its Apps Script link is added to `dist/interview-coach.js`. External videos, portfolios, documents and chatbots remain links or embeds; linked resources remain external unless a local copy is included in `dist/assets/`.
 
 ## Files
 
 - `dist/`: the complete static website; use this directory as the publishing root for static hosting.
 - `dist/data.json`: current subject and combination data.
 - `dist/app.js`, `dist/eae.js`, `dist/interests.js`: website behaviour.
+- `dist/interview-coach.js`: interview practice coach page. `interview-coach/Code.gs` is the matching Apps Script that holds the Claude key.
 - `dist/style.css`: appearance and layout.
 - `dist/assets/`: school logo and alumni portfolio previews.
 - `google-apps-script/`: optional Google Apps Script version and staff administration setup.
@@ -48,6 +49,7 @@ node checks-pse.cjs
 node checks-eae.cjs
 node checks-interests.cjs
 node checks-search.cjs
+node checks-coach.cjs
 ```
 
 `dist/data.json` is the single source of truth for subject and combination data. Edit it directly, then run the checks above. (The original `make_data.py` generator was removed in December 2026 because it was out of date and would overwrite newer content; it remains in the Git history if ever needed for reference.)

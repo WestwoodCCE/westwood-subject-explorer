@@ -325,3 +325,41 @@ footer .footer-note{display:block!important;font-size:13px;color:var(--muted);ma
 .eae-route-card>b{font-size:14px!important}
 .school-category-nav a{font-size:13px!important}
 footer .brand{font-size:14px!important}footer .brand small{font-size:11px!important}
+
+/* Live interview coach (only used when COACH_URL is set in interview-coach.js) */
+.interview-layout.coach-live{grid-template-columns:minmax(0,1fr)}
+.coach-live .interview-chat{max-width:860px;width:100%;margin:0 auto 20px}
+.coach-live .interview-chat-boundary{max-width:none!important;padding-top:16px;border-top:1px solid var(--line)}
+.coach-start,.coach-summary{padding:24px;display:grid;gap:18px}
+.coach-start p,.coach-summary p,.coach-summary h3{margin:0}
+.coach-summary h3{font-size:19px!important}
+.coach-start fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:10px}
+.coach-start legend,.coach-field{font-size:16px;font-weight:600}
+.coach-start legend{margin-bottom:8px}
+.coach-start fieldset label{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:9px;padding:11px 18px;background:#fff;font-size:16px;cursor:pointer}
+.coach-start fieldset input{width:18px;height:18px;margin:0;accent-color:var(--green)}
+.coach-field input{display:block;width:100%;margin-top:8px;padding:12px 14px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:16px;font-weight:400}
+.coach-start .button{justify-self:start;font-size:16px;min-height:46px}
+.coach-pick{display:flex;align-items:center;gap:12px;padding:14px 22px;border-bottom:1px solid var(--line)}
+.coach-pick label{font-weight:600;font-size:16px}
+.coach-pick select{flex:1;min-width:0;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:16px}
+.coach-live .interview-conversation{max-height:min(560px,65vh);min-height:180px;overflow-y:auto}
+.coach-live .interview-bubble{max-width:88%}
+.coach-live .interview-bubble p,.coach-live .interview-bubble li,.coach-live .interview-bubble blockquote{font-size:16px;line-height:1.65}
+.coach-live .interview-bubble h3{font-size:17px!important;font-weight:700;margin:14px 0 3px}
+.coach-live .interview-bubble mark{background:#f8e7a6;color:inherit;padding:0 3px;border-radius:3px}
+.coach-live .interview-bubble a{text-decoration:underline}
+.coach-checks{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
+.coach-live .coach-checks li{background:#fff;border:1px solid var(--line);border-radius:20px;padding:4px 13px;font-size:15px}
+.coach-checks span{font-weight:700;margin-right:7px}
+.coach-checks .coach-yes{border-color:#7ba57f}
+.coach-checks .coach-partly{border-color:#d3ac3b}
+.coach-actions{display:flex;flex-wrap:wrap;gap:10px}
+.coach-actions .button{font-size:15px}
+.coach-live>.interview-chat>.coach-actions:not(:empty){padding:0 22px 18px}
+.coach-live .interview-chat-composer textarea{resize:vertical;font-size:16px;background:#fff;color:var(--ink);width:100%}
+.coach-live .interview-chat-composer .button{font-size:16px}
+main .coach-error{color:#a12b1c!important;font-size:16px;font-weight:600;margin:8px 0 0;display:block}
+main .coach-error:empty{display:none}
+.coach-summary article{border-top:1px solid var(--line);padding-top:16px;display:grid;gap:8px}
+@media(max-width:560px){.coach-live .interview-conversation{max-height:none;overflow:visible}.coach-live .interview-bubble{max-width:97%;scroll-margin-top:80px}.coach-start,.coach-summary{padding:18px}.coach-pick{padding:12px 17px}.coach-actions .button,.coach-start .button{width:100%}}
