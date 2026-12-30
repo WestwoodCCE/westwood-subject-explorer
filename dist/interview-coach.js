@@ -29,6 +29,9 @@ const coachErrors={
  offline:'The coach could not be reached. It may not work on school Wi-Fi. Your answer is still in the box. Copy it and try again at home.',
  busy:'The coach is busy. Your answer is still in the box. Wait a few seconds, then press Send again.'
 };
+// Sent with every question. In live tests without it, the clearer version sometimes added details the student never gave.
+// Apps Script keeps the first 300 characters of the question, so keep this short.
+const coachRule=' (Coach: better_version only tidies the student\'s words. Every detail must come from the answer. Add no new action, feeling, reason or lesson. Put a [gap] saying what to add, not a guess.)';
 const coachMaxTries=5;
 let coachState=null;
 
@@ -115,7 +118,7 @@ async function coachSend(){
  s.busy=true;send.disabled=true;document.getElementById('coach-actions').innerHTML='';
  const mine=coachBubble('student',`<p>${coachEsc(answer).replace(/\n/g,'<br>')}</p>`),wait=coachBubble('coach','<p class="coach-wait">Reading your answer…</p>');
  field.value='';
- const r=await coachAsk({route:s.route,course:s.course,question:s.question,attempts:s.tries,answer});
+ const r=await coachAsk({route:s.route,course:s.course,question:s.question.slice(0,300-coachRule.length)+coachRule,attempts:s.tries,answer});
  if(coachState!==s)return;
  wait.remove();s.busy=false;send.disabled=false;
  if(!r||!r.ok){mine.remove();field.value=answer;error.textContent=coachErrors[r?.error]||coachErrors.busy;

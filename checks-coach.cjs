@@ -25,9 +25,10 @@ check(()=>{reset(claude({},529),reply());assert(post().ok);assert.equal(sent.len
 check(()=>{reset(claude({error:{message:'credit balance is too low'}},400));assert.equal(post().error,'setup');assert.equal(sent.length,1);});
 check(()=>{reset(reply(good,'refusal'));assert.equal(post().error,'declined');reset(reply(good,'max_tokens'));assert.equal(post().error,'busy');});
 check(()=>{assert(!ctx.doGet().includes('secret-key'));assert.equal(JSON.parse(ctx.doPost({postData:{contents:'nonsense'}})).error,'busy');});
-const page=fs.readFileSync('dist/interview-coach.js','utf8'),web={};vm.createContext(web);vm.runInContext(page+';globalThis.t={coachFeedbackHTML,coachQuestionList,coachHasPrivateDetails,COACH_URL}',web);
+const page=fs.readFileSync('dist/interview-coach.js','utf8'),web={};vm.createContext(web);vm.runInContext(page+';globalThis.t={coachFeedbackHTML,coachQuestionList,coachHasPrivateDetails,COACH_URL,coachRule}',web);
 check(()=>{const h=web.t.coachFeedbackHTML({...good,good:'<img src=x onerror=alert(1)>'});assert(!h.includes('<img'));assert(h.includes('<mark>[add]</mark>'));});
 check(()=>{const h=web.t.coachFeedbackHTML({...good,status:'wellbeing',improve:'MODEL TEXT'});assert(h.includes('1771')&&h.includes('1767')&&!h.includes('MODEL TEXT'));});
 check(()=>{assert.equal(web.t.coachQuestionList('ite').length,12);assert(web.t.coachHasPrivateDetails('call 91234567'));assert(!web.t.coachHasPrivateDetails('I scored 85 in 2026 for 3 subjects'));});
 check(()=>{assert(web.t.COACH_URL===''||/^https:\/\/script\.google\.com\/.+\/exec$/.test(web.t.COACH_URL));assert(!/sk-ant-/.test(page));});
+check(()=>{for(const route of ['poly','ite'])for(const q of web.t.coachQuestionList(route)){post({question:q+web.t.coachRule});assert(sent.at(-1).body.messages[0].content.includes('<question>'+q+web.t.coachRule+'</question>'),q);}});
 console.log(count+' interview coach checks passed.');
