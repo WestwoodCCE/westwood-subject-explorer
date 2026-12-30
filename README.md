@@ -63,7 +63,7 @@ Follow `dist/setup.html` to install the Apps Script version. Uploading this repo
 ## Hosting
 
 The site is published at:
-https://mavisteo.github.io/westwood-subject-explorer/
+https://westwoodcce.github.io/westwood-subject-explorer/
 
 All images, including the school logos, are served from `dist/assets/`. The site no longer loads anything from the older chatgpt.site copy.
 
