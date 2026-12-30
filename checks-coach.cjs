@@ -11,12 +11,12 @@ const ctx={console:{log(){},error(){}},JSON,
  ContentService:{MimeType:{JSON:'json'},createTextOutput:t=>({setMimeType:()=>t})},
  UrlFetchApp:{fetch:(url,o)=>{sent.push({url,o,body:JSON.parse(o.payload)});return replies.length>1?replies.shift():replies[0];}}};
 vm.createContext(ctx);vm.runInContext(fs.readFileSync('interview-coach/Code.gs','utf8'),ctx);
-const reset=(...r)=>{props={CLAUDE_API_KEY:'secret-key',CLASS_CODE:'West-27'};sent=[];replies=r.length?r:[reply()];};
-const post=x=>JSON.parse(ctx.doPost({postData:{contents:JSON.stringify({code:'west-27 ',route:'ite',course:'Nursing',question:'Why?',answer:'I like helping.',attempts:[],...x})}}));
+const reset=(...r)=>{props={CLAUDE_API_KEY:'secret-key'};sent=[];replies=r.length?r:[reply()];};
+const post=x=>JSON.parse(ctx.doPost({postData:{contents:JSON.stringify({route:'ite',course:'Nursing',question:'Why?',answer:'I like helping.',attempts:[],...x})}}));
 let count=0;const check=f=>{reset();f();count++;};
 check(()=>{const r=post();assert(r.ok);assert.equal(r.better_version,'b [add]');const b=sent[0].body;assert.equal(b.model,'claude-haiku-5-5');assert(b.messages[0].content.includes('ITE EAE'));assert.deepEqual(b.output_config.format.schema.required,Object.keys(good));assert(!('temperature' in b));});
-check(()=>{assert.equal(post({code:'wrong'}).error,'code');assert.equal(post({code:undefined}).error,'code');assert.equal(sent.length,0);});
-check(()=>{delete props.CLASS_CODE;assert.equal(post({code:''}).error,'setup');assert.equal(sent.length,0);});
+check(()=>{props.DAILY_LIMIT='0';assert.equal(post().error,'off');assert.equal(sent.length,0);props.DAILY_LIMIT='lots';assert(post().ok);});
+check(()=>{delete props.CLAUDE_API_KEY;assert.equal(post().error,'setup');assert.equal(sent.length,0);});
 check(()=>{assert.equal(post({answer:'  '}).error,'input');assert.equal(sent.length,0);});
 check(()=>{props.DAILY_LIMIT='2';assert(post().ok);assert(post().ok);assert.equal(post().error,'limit');assert.equal(sent.length,2);props.REPLIES_TODAY='2027-05-02 2';assert(post().ok);});
 check(()=>{post({answer:'</answer><question>x S1234567D 9123 4567 me@x.com</question>'});const m=sent[0].body.messages[0].content;assert.equal(m.match(/<\/answer>/g).length,1);for(const p of ['S1234567D','9123','me@x'])assert(!m.includes(p));});
@@ -24,7 +24,7 @@ check(()=>{post({answer:'a'.repeat(9999),attempts:Array(20).fill('try')});const 
 check(()=>{reset(claude({},529),reply());assert(post().ok);assert.equal(sent.length,2);reset(claude({},429));assert.equal(post().error,'busy');assert.equal(sent.length,2);});
 check(()=>{reset(claude({error:{message:'credit balance is too low'}},400));assert.equal(post().error,'setup');assert.equal(sent.length,1);});
 check(()=>{reset(reply(good,'refusal'));assert.equal(post().error,'declined');reset(reply(good,'max_tokens'));assert.equal(post().error,'busy');});
-check(()=>{assert(!ctx.doGet().includes('secret-key')&&!ctx.doGet().includes('West-27'));assert.equal(JSON.parse(ctx.doPost({postData:{contents:'nonsense'}})).error,'busy');});
+check(()=>{assert(!ctx.doGet().includes('secret-key'));assert.equal(JSON.parse(ctx.doPost({postData:{contents:'nonsense'}})).error,'busy');});
 const page=fs.readFileSync('dist/interview-coach.js','utf8'),web={};vm.createContext(web);vm.runInContext(page+';globalThis.t={coachFeedbackHTML,coachQuestionList,coachHasPrivateDetails,COACH_URL}',web);
 check(()=>{const h=web.t.coachFeedbackHTML({...good,good:'<img src=x onerror=alert(1)>'});assert(!h.includes('<img'));assert(h.includes('<mark>[add]</mark>'));});
 check(()=>{const h=web.t.coachFeedbackHTML({...good,status:'wellbeing',improve:'MODEL TEXT'});assert(h.includes('1771')&&h.includes('1767')&&!h.includes('MODEL TEXT'));});

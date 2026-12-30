@@ -1,11 +1,14 @@
 /**
  * Westwood interview practice coach: the "middleman" between the website and Claude.
  *
- * Paste this whole file into a new Google Apps Script project. Then add two
- * Script Properties under Project Settings (never type them into this file):
+ * Paste this whole file into a new Google Apps Script project. Then add one
+ * Script Property under Project Settings (never type it into this file):
  *   CLAUDE_API_KEY  your secret key from platform.claude.com
- *   CLASS_CODE      a code you give to students, e.g. westwood-eae-27
- * Optional: DAILY_LIMIT  the most coach replies allowed per day (default 2000)
+ * Optional: DAILY_LIMIT  the most coach replies allowed per day (default 2000).
+ *                        Set it to 0 to switch the coach off.
+ *
+ * Anyone who can open the website can use the coach. The daily limit and the
+ * credit on your Claude account are what cap the cost.
  *
  * Student answers are passed on to Claude and are not saved by this script.
  */
@@ -64,33 +67,33 @@ function doPost(e) {
 /** Opening the web app link in a browser shows whether it is switched on. */
 function doGet() {
   const props = PropertiesService.getScriptProperties();
-  return json_({ ok: true, coach: 'ready', keyAdded: !!props.getProperty('CLAUDE_API_KEY'), classCodeAdded: !!props.getProperty('CLASS_CODE') });
+  return json_({ ok: true, coach: 'ready', keyAdded: !!props.getProperty('CLAUDE_API_KEY') });
 }
 
 /** Choose this function and press Run to check your set-up. The result shows in the Execution log. */
 function testCoach() {
-  const code = PropertiesService.getScriptProperties().getProperty('CLASS_CODE');
   const result = coach_({
-    code: code, route: 'poly', course: 'Early Childhood Education',
+    route: 'poly', course: 'Early Childhood Education',
     question: 'Why are you interested in this course?',
     answer: 'I like kids. I helped at a childcare centre for VIA and it was fun.', attempts: []
   });
   console.log(result.ok ? 'IT WORKS! Sample feedback:\n' + JSON.stringify(result, null, 2)
     : 'NOT WORKING YET. Problem: ' + ({
-      setup: 'check CLAUDE_API_KEY and CLASS_CODE in Project Settings, and that your Claude account has credit.',
-      limit: 'the daily limit has been reached.', busy: 'Claude is busy. Wait a minute and run this again.'
+      setup: 'check CLAUDE_API_KEY in Project Settings, and that your Claude account has credit.',
+      limit: 'the daily limit has been reached.', off: 'DAILY_LIMIT is set to 0, so the coach is switched off.', busy: 'Claude is busy. Wait a minute and run this again.'
     }[result.error] || result.error));
 }
 
 function coach_(input) {
   const props = PropertiesService.getScriptProperties();
-  const key = props.getProperty('CLAUDE_API_KEY'), classCode = props.getProperty('CLASS_CODE');
-  if (!key || !classCode) return { ok: false, error: 'setup' };
-  if (clean_(input.code, 60).toLowerCase() !== classCode.trim().toLowerCase()) return { ok: false, error: 'code' };
+  const key = (props.getProperty('CLAUDE_API_KEY') || '').trim();
+  if (!key) return { ok: false, error: 'setup' };
+  const limit = dailyLimit_(props);
+  if (limit === 0) return { ok: false, error: 'off' };
 
   const question = clean_(input.question, 300), answer = clean_(input.answer, MAX_ANSWER_);
   if (!question || !answer) return { ok: false, error: 'input' };
-  if (!countReply_(props)) return { ok: false, error: 'limit' };
+  if (!countReply_(props, limit)) return { ok: false, error: 'limit' };
 
   const earlier = (Array.isArray(input.attempts) ? input.attempts : []).slice(-MAX_ATTEMPTS_)
     .map(function (a) { return clean_(a, MAX_ANSWER_); }).filter(Boolean);
@@ -133,15 +136,21 @@ function askClaude_(key, message) {
   return Object.assign({ ok: true }, JSON.parse(block.text));
 }
 
+/** The DAILY_LIMIT property if it is a number, otherwise the default. */
+function dailyLimit_(props) {
+  const saved = String(props.getProperty('DAILY_LIMIT') || '').trim();
+  return /^\d+$/.test(saved) ? Number(saved) : DEFAULT_DAILY_LIMIT_;
+}
+
 /** Adds one to today's count. Returns false once the daily limit is reached. */
-function countReply_(props) {
+function countReply_(props, limit) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
     const today = Utilities.formatDate(new Date(), 'Asia/Singapore', 'yyyy-MM-dd');
     const saved = String(props.getProperty('REPLIES_TODAY') || '').split(' ');
     const used = saved[0] === today ? Number(saved[1]) : 0;
-    if (used >= (Number(props.getProperty('DAILY_LIMIT')) || DEFAULT_DAILY_LIMIT_)) return false;
+    if (used >= limit) return false;
     props.setProperty('REPLIES_TODAY', today + ' ' + (used + 1));
     return true;
   } finally {

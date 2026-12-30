@@ -1,7 +1,7 @@
 /* Live interview practice coach.
    COACH_URL is the Google Apps Script web app link (it ends in /exec). It is safe to be public.
    While it is empty, the page keeps showing the sample conversation in index.html.
-   The Claude key and class code are kept in Apps Script. Never put them in this file. */
+   The Claude key is kept in Apps Script. Never put it in this file. */
 const COACH_URL='';
 
 const coachQuestions={
@@ -21,7 +21,7 @@ const coachQuestions={
  ite:['Why did you choose ITE for this course?','Tell us about something you made, fixed or did with your hands.']
 };
 const coachErrors={
- code:'That class code is not right. Check it with your teacher, then try again.',
+ off:'The coach is switched off right now. Please try again another day.',
  limit:'The coach has reached its limit for today. Please come back tomorrow.',
  setup:'The coach is not working right now. Please tell your teacher.',
  declined:'The coach could not reply to that. Try writing your answer in a different way.',
@@ -73,12 +73,11 @@ function coachWelcome(){
  coachFrame(`<form id="coach-start" class="coach-start"><p>Practise common EAE interview questions. After each answer, the coach tells you what works and how to make it better.</p>
  <fieldset><legend>1. Which interview is it for?</legend><label><input type="radio" name="route" value="poly" required ${old.route==='poly'?'checked':''}> Polytechnic</label><label><input type="radio" name="route" value="ite" ${old.route==='ite'?'checked':''}> ITE</label></fieldset>
  <label class="coach-field">2. Which course?<input name="course" maxlength="100" required autocomplete="off" placeholder="For example: Nursing" value="${coachEsc(old.course)}"></label>
- <label class="coach-field">3. Class code<input name="code" maxlength="60" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Ask your teacher for this" value="${coachEsc(old.code)}"></label>
  <button class="button primary">Start practice →</button></form>`);
 }
 function coachStart(form){
  const f=new FormData(form),route=f.get('route')==='ite'?'ite':'poly';
- coachState={route,course:f.get('course').trim(),code:f.get('code').trim(),questions:coachQuestionList(route),index:0,question:'',tries:[],followUp:'',record:[],busy:false};
+ coachState={route,course:f.get('course').trim(),questions:coachQuestionList(route),index:0,question:'',tries:[],followUp:'',record:[],busy:false};
  coachFrame(`<div class="coach-pick"><label for="coach-question">Question</label><select id="coach-question">${coachState.questions.map((q,i)=>`<option value="${i}">${i+1}. ${coachEsc(q)}</option>`).join('')}</select></div>
  <div id="coach-log" class="interview-conversation" role="log" aria-live="polite" tabindex="0" aria-label="Practice conversation"></div>
  <div id="coach-actions" class="coach-actions"></div>
@@ -116,11 +115,10 @@ async function coachSend(){
  s.busy=true;send.disabled=true;document.getElementById('coach-actions').innerHTML='';
  const mine=coachBubble('student',`<p>${coachEsc(answer).replace(/\n/g,'<br>')}</p>`),wait=coachBubble('coach','<p class="coach-wait">Reading your answer…</p>');
  field.value='';
- const r=await coachAsk({code:s.code,route:s.route,course:s.course,question:s.question,attempts:s.tries,answer});
+ const r=await coachAsk({route:s.route,course:s.course,question:s.question,attempts:s.tries,answer});
  if(coachState!==s)return;
  wait.remove();s.busy=false;send.disabled=false;
  if(!r||!r.ok){mine.remove();field.value=answer;error.textContent=coachErrors[r?.error]||coachErrors.busy;
-  if(r?.error==='code'){const code=s.code;coachWelcome();const input=document.querySelector('#coach-start [name="code"]');input.value=code;input.insertAdjacentHTML('afterend',`<span class="coach-error" role="alert">${coachErrors.code}</span>`);input.focus();return;}
   coachActions();return;}
  coachBubble('coach',coachFeedbackHTML(r));
  if(r.status==='feedback'){
