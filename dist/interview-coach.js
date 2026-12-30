@@ -2,7 +2,7 @@
    COACH_URL is the Google Apps Script web app link (it ends in /exec). It is safe to be public.
    While it is empty, the page keeps showing the sample conversation in index.html.
    The Claude key is kept in Apps Script. Never put it in this file. */
-const COACH_URL='';
+const COACH_URL='https://script.google.com/macros/s/AKfycbwteRaindjwe1dNdRoPrm6U6-xQ8xifIMr1tXJ7M3D9Sm-Yt4idQgpwzPNtD34U3OQkEg/exec';
 
 const coachQuestions={
  both:[
